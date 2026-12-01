@@ -2,15 +2,15 @@ import { Component } from '@angular/core'
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
+import { FormsModule } from '@angular/forms'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { provideMockStore } from '@ngrx/store/testing'
 import { of, throwError } from 'rxjs'
 
 import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { AppStateService, UserService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { provideAlwaysGrantPermissionChecker } from '@onecx/angular-utils'
 import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 
@@ -65,25 +65,21 @@ describe('BookmarkDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        BookmarkDetailComponent,
-        FormsModule,
-        ReactiveFormsModule,
-        NoopAnimationsModule,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [BookmarkDetailComponent],
       providers: [
+        AppStateService,
         BreadcrumbService,
-        UserService,
         provideAlwaysGrantPermissionChecker(),
+        provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        AppStateService,
-        provideAppStateServiceMock(),
         provideMockStore({ initialState: {} }),
+        provideNoopAnimations(),
+        ...provideTranslateTestingService({
+          de: require('./src/assets/i18n/de.json'),
+          en: require('./src/assets/i18n/en.json')
+        }),
+        UserService,
         { provide: ActivatedRoute, useValue: mockActivatedRoute }
       ]
     }).compileComponents()

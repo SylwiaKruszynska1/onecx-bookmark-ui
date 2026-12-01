@@ -2,12 +2,10 @@ import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { Validators } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { TranslateService } from '@ngx-translate/core'
 
 import { BreadcrumbService } from '@onecx/angular-accelerator'
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { UserService } from '@onecx/angular-integration-interface'
 
 import { BookmarkScope } from 'src/app/shared/generated'
@@ -34,18 +32,14 @@ describe('BookmarkCreateUpdateComponent', () => {
   const mockActivatedRoute = {}
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [],
-      imports: [
-        AngularAcceleratorModule,
-        LetDirective,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [BookmarkCreateUpdateComponent],
       providers: [
         BreadcrumbService,
         provideHttpClientTesting(),
+        ...provideTranslateTestingService({
+          de: require('./src/assets/i18n/de.json'),
+          en: require('./src/assets/i18n/en.json')
+        }),
         { provide: ActivatedRoute, useValue: mockActivatedRoute }
       ]
     }).compileComponents()

@@ -15,11 +15,11 @@ describe('apiConfigProvider', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
         AppStateService,
+        ConfigurationService,
         provideAppStateServiceMock(),
-        ConfigurationService
+        provideHttpClient(),
+        provideHttpClientTesting()
       ]
     }).compileComponents()
 

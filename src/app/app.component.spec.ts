@@ -1,27 +1,25 @@
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
-// import { DisabledAuthService, AuthService } from '@onecx/angular-auth'
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
+import { MessageService } from 'primeng/api'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+
 import { AppComponent } from './app.component'
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AppComponent,
-        AngularAcceleratorModule,
-        TranslateTestingModule.withTranslations({
+      imports: [AppComponent],
+      providers: [
+        MessageService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        ...provideTranslateTestingService({
           de: require('./src/assets/i18n/de.json'),
           en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
-      providers: [
-        // { provide: AuthService, useClass: DisabledAuthService },
-        provideHttpClient(),
-        provideHttpClientTesting()
+        })
       ]
     }).compileComponents()
   })

@@ -3,12 +3,11 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ActivatedRoute, Router, RouterModule } from '@angular/router'
 import { ReplaySubject, throwError, of } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { provideMockActions } from '@ngrx/effects/testing'
 
 import { AppStateService, PortalMessageService, UserService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
 
 import { BookmarksInternalAPIService } from 'src/app/shared/generated'
 import { BookmarkOverviewActions } from './bookmark-overview.actions'
@@ -30,21 +29,18 @@ describe('BookmarkOverviewEffects', () => {
     routerMock = { navigate: jest.fn() }
 
     await TestBed.configureTestingModule({
-      imports: [
-        RouterModule.forRoot([]),
-        AngularAcceleratorModule,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [RouterModule.forRoot([])],
       providers: [
+        AppStateService,
+        BookmarkOverviewEffects,
+        provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        BookmarkOverviewEffects,
-        AppStateService,
-        provideAppStateServiceMock(),
         provideMockActions(() => actions$),
+        ...provideTranslateTestingService({
+          de: require('./src/assets/i18n/de.json'),
+          en: require('./src/assets/i18n/en.json')
+        }),
         { provide: BookmarksInternalAPIService, useValue: bookmarksServiceMock },
         { provide: PortalMessageService, useValue: messageServiceMock }
       ]

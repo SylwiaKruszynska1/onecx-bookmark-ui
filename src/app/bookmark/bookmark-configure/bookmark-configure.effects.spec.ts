@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { BehaviorSubject, of, ReplaySubject, throwError } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { provideMockActions } from '@ngrx/effects/testing'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AppStateService, PortalMessageService, UserService } from '@onecx/angular-integration-interface'
 import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { AngularAcceleratorModule, PortalDialogService } from '@onecx/angular-accelerator'
+import { PortalDialogService } from '@onecx/angular-accelerator'
 
 import {
   Bookmark,
@@ -89,19 +89,12 @@ describe('BookmarkConfigureEffects', () => {
     }
 
     await TestBed.configureTestingModule({
-      imports: [
-        AngularAcceleratorModule,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
       providers: [
+        AppStateService,
+        BookmarkConfigureEffects,
+        provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        BookmarkConfigureEffects,
-        AppStateService,
-        provideAppStateServiceMock(),
         provideMockActions(() => actions$),
         provideMockStore({
           initialState: {
@@ -110,6 +103,10 @@ describe('BookmarkConfigureEffects', () => {
               overview: overviewInitialState
             }
           }
+        }),
+        ...provideTranslateTestingService({
+          de: require('./src/assets/i18n/de.json'),
+          en: require('./src/assets/i18n/en.json')
         }),
         { provide: BookmarksInternalAPIService, useValue: bookmarksServiceMock },
         { provide: BookmarkExportImportAPIService, useValue: eximServiceMock },
@@ -823,6 +820,17 @@ describe('BookmarkConfigureEffects', () => {
   describe('deleteBookmark$', () => {
     it('should cancel when dialog is dismissed', (done) => {
       portalDialogServiceMock.openDialog.mockReturnValue(of({ button: 'secondary', result: undefined }) as any)
+
+      actions$.next(BookmarkConfigureActions.openDeleteDialog({ id: 'bm-1' }))
+
+      effects.deleteBookmark$.subscribe((action) => {
+        expect(action.type).toBe(BookmarkConfigureActions.deleteBookmarkCancelled.type)
+        done()
+      })
+    })
+
+    it('should cancel when dialog cannot be created', (done) => {
+      portalDialogServiceMock.openDialog.mockReturnValue(of(null) as any)
 
       actions$.next(BookmarkConfigureActions.openDeleteDialog({ id: 'bm-1' }))
 
